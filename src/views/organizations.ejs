@@ -13,14 +13,17 @@
                     <img src="/images/<%= organization.logo_filename %>" alt="<%= organization.name %> logo">
 
                     <strong>
-                        <%= organization.name %>
+                        <a href="/organization/<%= organization.organization_id %>">
+                            <%= organization.name %>
+                        </a>
                     </strong>
 
                     <p>
                         <%= organization.description %>
                     </p>
 
-                    <p>Contact: <%= organization.contact_email %>
+                    <p>
+                        Contact: <%= organization.contact_email %>
                     </p>
                 </li>
                 <% }); %>
