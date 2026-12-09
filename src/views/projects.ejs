@@ -5,21 +5,25 @@
             <%= title %>
         </h1>
 
-        <ul>
-            <% projects.forEach(project=> { %>
-                <li>
-                    <a href="/project/<%= project.project_id %>">
-                        <%= project.title %>
-                    </a>
+        <% if (projects && projects.length> 0) { %>
+            <ul>
+                <% projects.forEach(project=> { %>
+                    <li>
+                        <a href="/project/<%= project.project_id %>">
+                            <%= project.title %>
+                        </a>
 
-                    <span> — </span>
+                        <span> — </span>
 
-                    <a href="/organization/<%= project.organization_id %>">
-                        <%= project.organization_name %>
-                    </a>
-                </li>
-                <% }); %>
-        </ul>
+                        <a href="/organization/<%= project.organization_id %>">
+                            <%= project.organization_name %>
+                        </a>
+                    </li>
+                    <% }); %>
+            </ul>
+            <% } else { %>
+                <p>No upcoming service projects found.</p>
+                <% } %>
     </main>
 
     <%- include('partials/footer') %>
