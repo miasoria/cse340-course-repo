@@ -2,7 +2,17 @@ import express from 'express';
 const router = express.Router();
 
 import { showHomePage } from './controllers/index.js';
-import { showOrganizationsPage, showOrganizationDetailsPage, showNewOrganizationForm, processNewOrganizationForm, organizationValidation, showEditOrganizationForm, processEditOrganizationForm } from './controllers/organizations.js';
+
+import {
+    showOrganizationsPage,
+    showOrganizationDetailsPage,
+    showNewOrganizationForm,
+    processNewOrganizationForm,
+    organizationValidation,
+    showEditOrganizationForm,
+    processEditOrganizationForm
+} from './controllers/organizations.js';
+
 import {
     showCategoriesPage,
     showCategoryDetailsPage,
@@ -12,7 +22,9 @@ import {
     showEditCategoryForm,
     processEditCategoryForm
 } from './controllers/categories.js';
+
 import { testErrorPage } from './controllers/errors.js';
+
 import {
     showProjectsPage,
     showProjectDetailsPage,
@@ -25,51 +37,69 @@ import {
     projectValidation
 } from './controllers/projects.js';
 
+import {
+    showUserRegistrationForm,
+    processUserRegistrationForm,
+    showLoginForm,
+    processLoginForm,
+    processLogout,
+    requireLogin,
+    showDashboard,
+    requireRole
+} from './controllers/users.js';
+
+// User login routes
+router.get('/login', showLoginForm);
+router.post('/login', processLoginForm);
+router.get('/logout', processLogout);
+
+// User registration routes
+router.get('/register', showUserRegistrationForm);
+router.post('/register', processUserRegistrationForm);
+
+// Protected dashboard route
+router.get('/dashboard', requireLogin, showDashboard);
+
+// General routes
 router.get('/', showHomePage);
 router.get('/organizations', showOrganizationsPage);
 router.get('/projects', showProjectsPage);
 router.get('/categories', showCategoriesPage);
 
-// Routes for creating categories
-router.get('/new-category', showNewCategoryForm);
-router.post('/new-category', categoryValidation, processNewCategoryForm);
+// Routes for creating categories - ADMIN ONLY
+router.get('/new-category', requireRole('admin'), showNewCategoryForm);
+router.post('/new-category', requireRole('admin'), categoryValidation, processNewCategoryForm);
 
-// Routes for editing categories
-router.get('/edit-category/:id', showEditCategoryForm);
-router.post('/edit-category/:id', categoryValidation, processEditCategoryForm);
+// Routes for editing categories - ADMIN ONLY
+router.get('/edit-category/:id', requireRole('admin'), showEditCategoryForm);
+router.post('/edit-category/:id', requireRole('admin'), categoryValidation, processEditCategoryForm);
 
-router.get('/new-project', showNewProjectForm);
-router.post('/new-project', projectValidation, processNewProjectForm);
+// Routes for creating projects - ADMIN ONLY
+router.get('/new-project', requireRole('admin'), showNewProjectForm);
+router.post('/new-project', requireRole('admin'), projectValidation, processNewProjectForm);
 
 // Error-handling test route
 router.get('/test-error', testErrorPage);
 
+// Details routes
 router.get('/organization/:id', showOrganizationDetailsPage);
 router.get('/project/:id', showProjectDetailsPage);
 router.get('/category/:id', showCategoryDetailsPage);
 
-// Route for new organization page
-router.get('/new-organization', showNewOrganizationForm);
+// Routes for creating organizations - ADMIN ONLY
+router.get('/new-organization', requireRole('admin'), showNewOrganizationForm);
+router.post('/new-organization', requireRole('admin'), organizationValidation, processNewOrganizationForm);
 
-// Route to handle new organization form submission
-router.post('/new-organization', organizationValidation, processNewOrganizationForm);
+// Routes for editing organizations - ADMIN ONLY
+router.get('/edit-organization/:id', requireRole('admin'), showEditOrganizationForm);
+router.post('/edit-organization/:id', requireRole('admin'), organizationValidation, processEditOrganizationForm);
 
-// Route to display the edit organization form
-router.get('/edit-organization/:id', showEditOrganizationForm);
+// Routes for assigning categories - ADMIN ONLY
+router.get('/assign-categories/:id', requireRole('admin'), showAssignCategoriesForm);
+router.post('/assign-categories/:id', requireRole('admin'), processAssignCategoriesForm);
 
-// Route to handle the edit organization form submission
-router.post('/edit-organization/:id', organizationValidation, processEditOrganizationForm);
-
-// Route to display the assign categories form
-router.get('/assign-categories/:id', showAssignCategoriesForm);
-
-// Route to process category assignments
-router.post('/assign-categories/:id', processAssignCategoriesForm);
-
-// Route to display the edit project form
-router.get('/edit-project/:id', showEditProjectForm);
-
-// Route to process project updates
-router.post('/edit-project/:id', projectValidation, processEditProjectForm);
+// Routes for editing projects - ADMIN ONLY
+router.get('/edit-project/:id', requireRole('admin'), showEditProjectForm);
+router.post('/edit-project/:id', requireRole('admin'), projectValidation, processEditProjectForm);
 
 export default router;
