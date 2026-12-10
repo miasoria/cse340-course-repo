@@ -105,5 +105,38 @@ const getProjectsByCategoryId = async (categoryId) => {
     return result.rows;
 };
 
-export { getAllProjects, getUpcomingProjects, getProjectDetails, getProjectsByOrganizationId, getProjectsByCategoryId
+// Create a new service project
+const createProject = async (title, description, projectDate, location, organizationId) => {
+    const query = `
+        INSERT INTO public.service_project (
+            title,
+            description,
+            project_date,
+            location,
+            organization_id
+        )
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING project_id;
+    `;
+
+    const queryParams = [
+        title,
+        description,
+        projectDate,
+        location,
+        organizationId
+    ];
+
+    const result = await db.query(query, queryParams);
+
+    return result.rows[0].project_id;
+};
+
+export {
+    getAllProjects,
+    getUpcomingProjects,
+    getProjectDetails,
+    getProjectsByOrganizationId,
+    getProjectsByCategoryId,
+    createProject
 };

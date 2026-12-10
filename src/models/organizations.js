@@ -1,4 +1,5 @@
 import db from './db.js'
+import { getUpcomingProjects, getProjectDetails, createProject } from '../models/projects.js';
 
 const getAllOrganizations = async () => {
   const query = `
@@ -59,5 +60,60 @@ const createOrganization = async (name, description, contactEmail, logoFilename)
   return result.rows[0].organization_id;
 };
 
+const updateOrganization = async (organizationId, name, description, contactEmail, logoFilename) => {
+  const query = `
+        UPDATE organization
+        SET name = $1, description = $2, contact_email = $3, logo_filename = $4
+        WHERE organization_id = $5
+        RETURNING organization_id;
+    `;
 
-export { getAllOrganizations, getOrganizationDetails, createOrganization };
+  const queryParams = [name, description, contactEmail, logoFilename, organizationId];
+
+  const result = await db.query(query, queryParams);
+
+  if (result.rows.length === 0) {
+    throw new Error('Organization not found');
+  }
+
+  if (process.env.ENABLE_SQL_LOGGING === 'true') {
+    console.log('Updated organization with ID:', organizationId);
+  }
+
+  return result.rows[0].organization_id;
+};
+
+const showNewProjectForm = async (req, res) => {
+  const organizations = await getAllOrganizations();
+
+  const title = 'Add New Service Project';
+
+  res.render('new-project', {
+    title,
+    organizations
+  });
+};
+
+const processNewProjectForm = async (req, res) => {
+  const {
+    title,
+    description,
+    projectDate,
+    location,
+    organizationId
+  } = req.body;
+
+  const projectId = await createProject(
+    title,
+    description,
+    projectDate,
+    location,
+    organizationId
+  );
+
+  req.flash('success', 'Service project added successfully!');
+
+  res.redirect(`/project/${projectId}`);
+};
+
+export { getAllOrganizations, getOrganizationDetails, createOrganization, updateOrganization };

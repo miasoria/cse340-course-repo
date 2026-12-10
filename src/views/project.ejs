@@ -10,13 +10,18 @@
                 <%= project.title %>
             </h2>
 
-            <p><strong>Description:</strong>
+            <p>
+                <strong>Description:</strong>
                 <%= project.description %>
             </p>
-            <p><strong>Date:</strong>
+
+            <p>
+                <strong>Date:</strong>
                 <%= project.date %>
             </p>
-            <p><strong>Location:</strong>
+
+            <p>
+                <strong>Location:</strong>
                 <%= project.location %>
             </p>
 
@@ -26,6 +31,13 @@
                     <%= project.organization_name %>
                 </a>
             </p>
+
+            <p>
+                <a href="/assign-categories/<%= project.project_id %>">
+                    Assign Categories
+                </a>
+            </p>
+
             <% } else { %>
                 <p>Service project not found.</p>
                 <% } %>

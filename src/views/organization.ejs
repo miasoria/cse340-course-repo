@@ -14,7 +14,15 @@
 
             <p>Description: <%= organizationDetails.description %>
             </p>
+
             <p>Contact: <%= organizationDetails.contact_email %>
+            </p>
+
+            <!-- Edit Organization Link -->
+            <p>
+                <a href="/edit-organization/<%= organizationDetails.organization_id %>">
+                    Edit Organization
+                </a>
             </p>
 
             <h3>Service Projects</h3>
@@ -32,6 +40,7 @@
                 <% } else { %>
                     <p>No service projects found for this organization.</p>
                     <% } %>
+
                         <% } else { %>
                             <p>Organization not found.</p>
                             <% } %>

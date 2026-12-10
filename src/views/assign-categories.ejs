@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+
+    <main>
+        <h1>
+            <%= title %>
+        </h1>
+
+        <% if (project) { %>
+            <h2>
+                <%= project.title %>
+            </h2>
+
+            <form action="/assign-categories/<%= project.project_id %>" method="POST">
+
+                <h3>Select Categories</h3>
+
+                <% if (categories && categories.length> 0) { %>
+                    <% categories.forEach(category=> { %>
+                        <div>
+                            <input type="checkbox" id="category-<%= category.category_id %>" name="categoryIds"
+                                value="<%= category.category_id %>"
+                                <%=assignedCategoryIds.includes(category.category_id) ? 'checked' : '' %>
+                            >
+
+                            <label for="category-<%= category.category_id %>">
+                                <%= category.category_name %>
+                            </label>
+                        </div>
+                        <% }); %>
+                            <% } else { %>
+                                <p>No categories available.</p>
+                                <% } %>
+
+                                    <button type="submit">Save Categories</button>
+
+            </form>
+
+            <p>
+                <a href="/project/<%= project.project_id %>">
+                    Back to Project
+                </a>
+            </p>
+
+            <% } else { %>
+                <p>Service project not found.</p>
+                <% } %>
+    </main>
+
+    <%- include('partials/footer') %>

@@ -1,4 +1,3 @@
-
 import db from './db.js'
 
 const getAllCategories = async () => {
@@ -39,6 +38,30 @@ const getCategoriesByProjectId = async (projectId) => {
     return result.rows;
 };
 
+const assignCategoryToProject = async (projectId, categoryId) => {
+    const query = `
+        INSERT INTO public.project_category (project_id, category_id)
+        VALUES ($1, $2);
+    `;
+
+    const queryParams = [projectId, categoryId];
+
+    await db.query(query, queryParams);
+};
+
+const updateCategoryAssignments = async (projectId, categoryIds) => {
+    const deleteQuery = `
+        DELETE FROM public.project_category
+        WHERE project_id = $1;
+    `;
+
+    await db.query(deleteQuery, [projectId]);
+
+    for (const categoryId of categoryIds) {
+        await assignCategoryToProject(projectId, categoryId);
+    }
+};
+
 export {
-    getAllCategories, getCategoryDetails, getCategoriesByProjectId
-}
+    getAllCategories, getCategoryDetails, getCategoriesByProjectId, assignCategoryToProject,
+    updateCategoryAssignments };
