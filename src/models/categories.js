@@ -62,6 +62,33 @@ const updateCategoryAssignments = async (projectId, categoryIds) => {
     }
 };
 
+// Create a new category
+const createCategory = async (categoryName) => {
+    const query = `
+        INSERT INTO public.categories (category_name)
+        VALUES ($1)
+        RETURNING category_id;
+    `;
+
+    const result = await db.query(query, [categoryName]);
+
+    return result.rows[0].category_id;
+};
+
+// Update an existing category
+const updateCategory = async (categoryId, categoryName) => {
+    const query = `
+        UPDATE public.categories
+        SET category_name = $2
+        WHERE category_id = $1
+        RETURNING category_id;
+    `;
+
+    const result = await db.query(query, [categoryId, categoryName]);
+
+    return result.rows[0]?.category_id || null;
+};
+
 export {
     getAllCategories, getCategoryDetails, getCategoriesByProjectId, assignCategoryToProject,
-    updateCategoryAssignments };
+    updateCategoryAssignments, createCategory, updateCategory };

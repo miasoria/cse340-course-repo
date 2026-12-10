@@ -105,6 +105,7 @@ const getProjectsByCategoryId = async (categoryId) => {
     return result.rows;
 };
 
+
 // Create a new service project
 const createProject = async (title, description, projectDate, location, organizationId) => {
     const query = `
@@ -132,11 +133,51 @@ const createProject = async (title, description, projectDate, location, organiza
     return result.rows[0].project_id;
 };
 
+// Update an existing service project
+const updateProject = async (
+    projectId,
+    title,
+    description,
+    projectDate,
+    location,
+    organizationId
+) => {
+    const query = `
+        UPDATE public.service_project
+        SET
+            title = $2,
+            description = $3,
+            project_date = $4,
+            location = $5,
+            organization_id = $6
+        WHERE project_id = $1
+        RETURNING project_id;
+    `;
+
+    const queryParams = [
+        projectId,
+        title,
+        description,
+        projectDate,
+        location,
+        organizationId
+    ];
+
+    const result = await db.query(query, queryParams);
+
+    if (result.rowCount === 0) {
+        throw new Error('Project not found.');
+    }
+
+    return result.rows[0].project_id;
+};
+
 export {
     getAllProjects,
     getUpcomingProjects,
     getProjectDetails,
     getProjectsByOrganizationId,
     getProjectsByCategoryId,
-    createProject
+    createProject,
+    updateProject
 };

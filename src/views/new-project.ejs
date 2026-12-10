@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+
+    <main>
+        <h1>
+            <%= title %>
+        </h1>
+
+        <form action="/new-project" method="POST">
+
+            <label for="title">Project Title:</label>
+            <input type="text" id="title" name="title" required>
+
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" required></textarea>
+
+            <label for="projectDate">Project Date:</label>
+            <input type="date" id="projectDate" name="projectDate" required>
+
+            <label for="location">Location:</label>
+            <input type="text" id="location" name="location" required>
+
+            <label for="organizationId">Organization:</label>
+            <select id="organizationId" name="organizationId" required>
+                <option value="">Select an organization</option>
+
+                <% organizations.forEach(organization=> { %>
+                    <option value="<%= organization.organization_id %>">
+                        <%= organization.name %>
+                    </option>
+                    <% }); %>
+            </select>
+
+            <button type="submit">Create Project</button>
+
+        </form>
+
+        <p><a href="/projects">Cancel</a></p>
+    </main>
+
+    <%- include('partials/footer') %>
