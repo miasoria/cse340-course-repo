@@ -10,31 +10,33 @@
                 <%= category.category_name %>
             </h2>
 
-            <p>
-                <a href="/edit-category/<%= category.category_id %>">
-                    Edit Category
-                </a>
-            </p>
+            <% if (user && user.role_name==='admin' ) { %>
+                <p>
+                    <a href="/edit-category/<%= category.category_id %>">
+                        Edit Category
+                    </a>
+                </p>
+                <% } %>
 
-            <h3>Service Projects</h3>
+                    <h3>Service Projects</h3>
 
-            <% if (projects.length> 0) { %>
-                <ul>
-                    <% projects.forEach(project=> { %>
-                        <li>
-                            <a href="/project/<%= project.project_id %>">
-                                <%= project.title %>
-                            </a>
-                        </li>
-                        <% }); %>
-                </ul>
-                <% } else { %>
-                    <p>No service projects found for this category.</p>
-                    <% } %>
-
+                    <% if (projects.length> 0) { %>
+                        <ul>
+                            <% projects.forEach(project=> { %>
+                                <li>
+                                    <a href="/project/<%= project.project_id %>">
+                                        <%= project.title %>
+                                    </a>
+                                </li>
+                                <% }); %>
+                        </ul>
                         <% } else { %>
-                            <p>Category not found.</p>
+                            <p>No service projects found for this category.</p>
                             <% } %>
+
+                                <% } else { %>
+                                    <p>Category not found.</p>
+                                    <% } %>
     </main>
 
     <%- include('partials/footer') %>

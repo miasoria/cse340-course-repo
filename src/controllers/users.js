@@ -1,6 +1,9 @@
 import bcrypt from 'bcrypt';
-import { createUser } from '../models/users.js';
-import { authenticateUser } from '../models/users.js';
+import {
+    createUser,
+    authenticateUser,
+    getAllUsers
+} from '../models/users.js';
 
 // Display the registration form
 const showUserRegistrationForm = (req, res) => {
@@ -37,11 +40,12 @@ const processUserRegistrationForm = async (req, res) => {
     }
 };
 
-
+// Display the login form
 const showLoginForm = (req, res) => {
     res.render('login', { title: 'Login' });
 };
 
+// Process the login form
 const processLoginForm = async (req, res) => {
     const { email, password } = req.body;
 
@@ -69,6 +73,7 @@ const processLoginForm = async (req, res) => {
     }
 };
 
+// Process logout
 const processLogout = (req, res) => {
     if (req.session.user) {
         delete req.session.user;
@@ -78,6 +83,7 @@ const processLogout = (req, res) => {
     res.redirect('/login');
 };
 
+// Middleware to require login
 const requireLogin = (req, res, next) => {
     if (!req.session || !req.session.user) {
         req.flash('error', 'You must be logged in to access that page.');
@@ -87,6 +93,7 @@ const requireLogin = (req, res, next) => {
     next();
 };
 
+// Display the dashboard
 const showDashboard = (req, res) => {
     const user = req.session.user;
 
@@ -97,28 +104,49 @@ const showDashboard = (req, res) => {
     });
 };
 
-
 /**
  * Middleware factory to require specific role for route access.
  */
 const requireRole = (role) => {
     return (req, res, next) => {
-        // Check if user is logged in first
         if (!req.session || !req.session.user) {
             req.flash('error', 'You must be logged in to access this page.');
             return res.redirect('/login');
         }
 
-        // Check if user's role matches the required role
         if (req.session.user.role_name !== role) {
             req.flash('error', 'You do not have permission to access this page.');
-            return res.redirect('/');
+            return res.redirect('/dashboard');
         }
 
-        // User has required role
         next();
     };
 };
 
+// Display all registered users
+const showUsersPage = async (req, res) => {
+    try {
+        const users = await getAllUsers();
 
-export { showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole };
+        res.render('users', {
+            title: 'Users',
+            users
+        });
+    } catch (error) {
+        console.error('Error retrieving users:', error);
+        req.flash('error', 'An error occurred while retrieving users.');
+        res.redirect('/dashboard');
+    }
+};
+
+export {
+    showUserRegistrationForm,
+    processUserRegistrationForm,
+    showLoginForm,
+    processLoginForm,
+    processLogout,
+    requireLogin,
+    showDashboard,
+    requireRole,
+    showUsersPage
+};

@@ -5,21 +5,23 @@
             <%= title %>
         </h1>
 
-        <p>
-            <a href="/new-category">Create New Category</a>
-        </p>
+        <% if (user && user.role_name==='admin' ) { %>
+            <p>
+                <a href="/new-category">Create New Category</a>
+            </p>
+            <% } %>
 
-        <p>Explore our Service Project Categories:</p>
+                <p>Explore our Service Project Categories:</p>
 
-        <ul>
-            <% categories.forEach(category=> { %>
-                <li>
-                    <a href="/category/<%= category.category_id %>">
-                        <%= category.category_name %>
-                    </a>
-                </li>
-                <% }); %>
-        </ul>
+                <ul>
+                    <% categories.forEach(category=> { %>
+                        <li>
+                            <a href="/category/<%= category.category_id %>">
+                                <%= category.category_name %>
+                            </a>
+                        </li>
+                        <% }); %>
+                </ul>
     </main>
 
     <%- include('partials/footer') %>

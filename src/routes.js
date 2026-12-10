@@ -45,7 +45,8 @@ import {
     processLogout,
     requireLogin,
     showDashboard,
-    requireRole
+    requireRole,
+    showUsersPage
 } from './controllers/users.js';
 
 // User login routes
@@ -59,6 +60,8 @@ router.post('/register', processUserRegistrationForm);
 
 // Protected dashboard route
 router.get('/dashboard', requireLogin, showDashboard);
+router.get('/users', requireRole('admin'), showUsersPage);
+
 
 // General routes
 router.get('/', showHomePage);
