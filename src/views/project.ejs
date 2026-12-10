@@ -46,23 +46,46 @@
                     <p>No categories assigned to this project.</p>
                     <% } %>
 
-                        <% if (user && user.role_name==='admin' ) { %>
-                            <p>
-                                <a href="/assign-categories/<%= project.project_id %>">
-                                    Assign Categories
-                                </a>
-                            </p>
+                        <!-- Volunteer Section -->
+                        <% if (user) { %>
 
-                            <p>
-                                <a href="/edit-project/<%= project.project_id %>">
-                                    Edit Project
-                                </a>
-                            </p>
-                            <% } %>
+                            <% if (isVolunteering) { %>
+                                <p>You are volunteering for this project!</p>
+
+                                <form action="/project/<%= project.project_id %>/remove-volunteer" method="POST">
+                                    <button type="submit">
+                                        Remove Me from This Project
+                                    </button>
+                                </form>
 
                                 <% } else { %>
-                                    <p>Service project not found.</p>
+                                    <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+                                        <button type="submit">
+                                            Volunteer for This Project
+                                        </button>
+                                    </form>
                                     <% } %>
+
+                                        <% } %>
+
+                                            <!-- Admin Links -->
+                                            <% if (user && user.role_name==='admin' ) { %>
+                                                <p>
+                                                    <a href="/assign-categories/<%= project.project_id %>">
+                                                        Assign Categories
+                                                    </a>
+                                                </p>
+
+                                                <p>
+                                                    <a href="/edit-project/<%= project.project_id %>">
+                                                        Edit Project
+                                                    </a>
+                                                </p>
+                                                <% } %>
+
+                                                    <% } else { %>
+                                                        <p>Service project not found.</p>
+                                                        <% } %>
     </main>
 
     <%- include('partials/footer') %>

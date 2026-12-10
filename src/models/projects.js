@@ -172,6 +172,78 @@ const updateProject = async (
     return result.rows[0].project_id;
 };
 
+
+// Add a volunteer to a service project
+const addVolunteer = async (projectId, userId) => {
+    const query = `
+        INSERT INTO public.project_volunteer (
+            project_id,
+            user_id
+        )
+        VALUES ($1, $2)
+        ON CONFLICT (user_id, project_id) DO NOTHING;
+    `;
+
+    const queryParams = [projectId, userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rowCount;
+};
+
+// Remove a volunteer from a service project
+const removeVolunteer = async (projectId, userId) => {
+    const query = `
+        DELETE FROM public.project_volunteer
+        WHERE project_id = $1
+        AND user_id = $2;
+    `;
+
+    const queryParams = [projectId, userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rowCount;
+};
+
+// Check if a user is already volunteering for a project
+const isUserVolunteering = async (projectId, userId) => {
+    const query = `
+        SELECT 1
+        FROM public.project_volunteer
+        WHERE project_id = $1
+        AND user_id = $2;
+    `;
+
+    const queryParams = [projectId, userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rowCount > 0;
+};
+
+// Get all projects a user volunteered for
+const getVolunteerProjects = async (userId) => {
+    const query = `
+        SELECT
+            sp.project_id,
+            sp.title,
+            sp.description,
+            sp.project_date AS date,
+            sp.location,
+            o.name AS organization_name
+        FROM public.project_volunteer pv
+        JOIN public.service_project sp
+            ON pv.project_id = sp.project_id
+        JOIN public.organization o
+            ON sp.organization_id = o.organization_id
+        WHERE pv.user_id = $1
+        ORDER BY sp.project_date ASC;
+    `;
+
+    const result = await db.query(query, [userId]);
+
+    return result.rows;
+};
+
+
 export {
     getAllProjects,
     getUpcomingProjects,
@@ -179,5 +251,9 @@ export {
     getProjectsByOrganizationId,
     getProjectsByCategoryId,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering,
+    getVolunteerProjects
 };

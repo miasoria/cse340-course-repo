@@ -13,15 +13,59 @@
         <p>Username: <%= email %>
         </p>
 
-        <% if (user && user.role_name==='admin' ) { %>
-            <h3>Administrator Options</h3>
+        <!-- Volunteer Projects -->
+        <h3>My Volunteer Projects</h3>
 
+        <% if (volunteerProjects && volunteerProjects.length> 0) { %>
             <ul>
-                <li>
-                    <a href="/users">View All Users</a>
-                </li>
+                <% volunteerProjects.forEach(project=> { %>
+                    <li>
+                        <h4>
+                            <a href="/project/<%= project.project_id %>">
+                                <%= project.title %>
+                            </a>
+                        </h4>
+
+                        <p>
+                            <strong>Organization:</strong>
+                            <%= project.organization_name %>
+                        </p>
+
+                        <p>
+                            <strong>Date:</strong>
+                            <%= project.date %>
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            <%= project.location %>
+                        </p>
+
+                        <form action="/project/<%= project.project_id %>/remove-volunteer" method="POST">
+                            <button type="submit">
+                                Remove Me from This Project
+                            </button>
+                        </form>
+                    </li>
+                    <% }); %>
             </ul>
-            <% } %>
+            <% } else { %>
+                <p>You are not volunteering for any projects yet.</p>
+                <p>
+                    <a href="/projects">Browse Service Projects</a>
+                </p>
+                <% } %>
+
+                    <!-- Administrator Options -->
+                    <% if (user && user.role_name==='admin' ) { %>
+                        <h3>Administrator Options</h3>
+
+                        <ul>
+                            <li>
+                                <a href="/users">View All Users</a>
+                            </li>
+                        </ul>
+                        <% } %>
 
     </main>
 

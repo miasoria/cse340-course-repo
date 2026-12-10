@@ -34,6 +34,8 @@ import {
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
+    processVolunteerSignup,
+    processVolunteerRemoval,
     projectValidation
 } from './controllers/projects.js';
 
@@ -88,6 +90,10 @@ router.get('/test-error', testErrorPage);
 router.get('/organization/:id', showOrganizationDetailsPage);
 router.get('/project/:id', showProjectDetailsPage);
 router.get('/category/:id', showCategoryDetailsPage);
+
+// Routes for volunteering - LOGGED IN USERS ONLY
+router.post('/project/:id/volunteer', requireLogin, processVolunteerSignup);
+router.post('/project/:id/remove-volunteer', requireLogin, processVolunteerRemoval);
 
 // Routes for creating organizations - ADMIN ONLY
 router.get('/new-organization', requireRole('admin'), showNewOrganizationForm);

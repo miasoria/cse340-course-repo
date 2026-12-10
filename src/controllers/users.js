@@ -5,6 +5,8 @@ import {
     getAllUsers
 } from '../models/users.js';
 
+import { getVolunteerProjects } from '../models/projects.js';
+
 // Display the registration form
 const showUserRegistrationForm = (req, res) => {
     res.render('register', {
@@ -94,14 +96,24 @@ const requireLogin = (req, res, next) => {
 };
 
 // Display the dashboard
-const showDashboard = (req, res) => {
+const showDashboard = async (req, res) => {
     const user = req.session.user;
 
-    res.render('dashboard', {
-        title: 'Dashboard',
-        name: user.name,
-        email: user.email
-    });
+    try {
+        const volunteerProjects = await getVolunteerProjects(user.user_id);
+
+        res.render('dashboard', {
+            title: 'Dashboard',
+            name: user.name,
+            email: user.email,
+            volunteerProjects
+        });
+    } catch (error) {
+        console.error('Error loading dashboard:', error);
+
+        req.flash('error', 'Unable to load your dashboard.');
+        res.redirect('/');
+    }
 };
 
 /**
